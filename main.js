@@ -71,24 +71,14 @@ document.addEventListener('DOMContentLoaded', () => {
 document.addEventListener('DOMContentLoaded', () => {
   const track = document.getElementById('carouselTrack');
   const dotsContainer = document.getElementById('carouselDots');
-  if (!track || typeof CAROUSEL_IMGS === 'undefined') return;
+  if (!track) return;
 
+  const slides = track.querySelectorAll('.carousel-slide');
+  const total = slides.length;
   let current = 0;
-  const total = CAROUSEL_IMGS.length;
 
-  CAROUSEL_IMGS.forEach((src, i) => {
-    const slide = document.createElement('div');
-    slide.className = 'carousel-slide';
-    const img = document.createElement('img');
-    img.src = src;
-    img.alt = 'Evento Los Molina ' + (i + 1);
-    img.loading = 'lazy';
-    const overlay = document.createElement('div');
-    overlay.className = 'carousel-slide-overlay';
-    slide.appendChild(img);
-    slide.appendChild(overlay);
-    track.appendChild(slide);
-
+  // Crear dots
+  slides.forEach((_, i) => {
     const dot = document.createElement('button');
     dot.className = 'carousel-dot' + (i === 0 ? ' active' : '');
     dot.setAttribute('aria-label', 'Imagen ' + (i + 1));
