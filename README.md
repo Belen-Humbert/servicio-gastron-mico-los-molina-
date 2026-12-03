@@ -33,18 +33,21 @@ Lavalle · Las Heras · Mendoza Capital · Guaymallén · Godoy Cruz · San Mart
 ## 📁 Estructura
 ├── index.html      # Estructura y contenido
 ├── styles.css      # Estilos y diseño
-├── main.js         # Interactividad
-└── images.js       # Imágenes embebidas en base64
+├── main.js         # Interactividad (menú mobile, animaciones, formulario → WhatsApp)
+└── img/            # Fotos de eventos en .webp + og-image.jpg para la vista previa
 
 ## 🎨 Paleta de colores
 
-| Nombre | Hex |
-|--------|-----|
-| Golden Batter | `#E8D1A7` |
-| Toasted Caramel | `#84592B` |
-| Spiced Wine | `#743014` |
-| Olive Harvest | `#9D9167` |
-| Cowhide Cocoa | `#442D1C` |
+| Nombre | Hex | Uso |
+|--------|-----|-----|
+| Marfil | `#F6F1E9` | Fondo principal |
+| Carbón | `#14100D` | Secciones oscuras (hero, menú, testimonios) |
+| Brasa | `#A9481F` | Botones y bloque de contacto |
+| Vino | `#7A2E17` | Acentos sobre fondo claro |
+| Oro | `#E9C9A0` | Acentos sobre fondo oscuro |
+| Oliva | `#6E6A3E` | Etiquetas sobre fondo claro |
+
+**Tipografías:** Fraunces (títulos) + Inter (texto).
 
 ## 📱 Contacto
 

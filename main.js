@@ -2,106 +2,72 @@
    main.js — Servicio Los Molina
    ============================================= */
 
+const WHATSAPP_NUMERO = '5492617091553'; // Oscar
+
 document.addEventListener('DOMContentLoaded', () => {
 
-  // ===== NAV: efecto al hacer scroll =====
-  const nav = document.querySelector('nav');
+  // ===== NAV: fondo al hacer scroll =====
+  const nav = document.getElementById('nav');
+  const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 40);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
 
-  window.addEventListener('scroll', () => {
-    if (window.scrollY > 60) {
-      nav.classList.add('scrolled');
-    } else {
-      nav.classList.remove('scrolled');
-    }
-  });
-
-  // ===== SCROLL ANIMATIONS con IntersectionObserver =====
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-        observer.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.1 });
-
-  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
-
-  // ===== SMOOTH SCROLL para links internos =====
-  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-    anchor.addEventListener('click', (e) => {
-      const target = document.querySelector(anchor.getAttribute('href'));
-      if (target) {
-        e.preventDefault();
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    });
-  });
-
-});
-
-
-// Inyectar imágenes al cargar
-document.addEventListener('DOMContentLoaded', () => {
-  document.querySelectorAll('img[data-img]').forEach(img => {
-    const key = img.getAttribute('data-img');
-    if (IMGS[key]) img.src = IMGS[key];
-  });
-  // hero: la foto se inyecta via data-img en el <img> interno
-});
-
-
-// Hamburguesa
+  // ===== MENÚ MOBILE =====
   const hamburger = document.getElementById('hamburger');
   const mobileMenu = document.getElementById('mobileMenu');
 
-  hamburger.addEventListener('click', () => {
-    hamburger.classList.toggle('active');
-    mobileMenu.classList.toggle('open');
-  });
+  const setMenu = (open) => {
+    hamburger.classList.toggle('active', open);
+    mobileMenu.classList.toggle('open', open);
+    hamburger.setAttribute('aria-expanded', String(open));
+    hamburger.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+    if (open) nav.classList.add('scrolled');
+    else onScroll();
+  };
 
-  // Cerrar al tocar un link
-  document.querySelectorAll('.mobile-link').forEach(link => {
-    link.addEventListener('click', () => {
-      hamburger.classList.remove('active');
-      mobileMenu.classList.remove('open');
-    });
-  });
-// ===== CARRUSEL DE EVENTOS =====
-document.addEventListener('DOMContentLoaded', () => {
-  const track = document.getElementById('carouselTrack');
-  const dotsContainer = document.getElementById('carouselDots');
-  if (!track) return;
+  hamburger.addEventListener('click', () => setMenu(!mobileMenu.classList.contains('open')));
+  mobileMenu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setMenu(false)));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
 
-  const slides = track.querySelectorAll('.carousel-slide');
-  const total = slides.length;
-  let current = 0;
-
-  // Crear dots
-  slides.forEach((_, i) => {
-    const dot = document.createElement('button');
-    dot.className = 'carousel-dot' + (i === 0 ? ' active' : '');
-    dot.setAttribute('aria-label', 'Imagen ' + (i + 1));
-    dot.addEventListener('click', () => goTo(i));
-    dotsContainer.appendChild(dot);
-  });
-
-  function goTo(index) {
-    current = (index + total) % total;
-    track.style.transform = 'translateX(-' + (current * 100) + '%)';
-    document.querySelectorAll('.carousel-dot').forEach((d, i) => {
-      d.classList.toggle('active', i === current);
-    });
+  // ===== ANIMACIONES DE ENTRADA =====
+  const reveals = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    reveals.forEach(el => observer.observe(el));
+  } else {
+    reveals.forEach(el => el.classList.add('visible'));
   }
 
-  document.getElementById('carouselPrev').addEventListener('click', () => goTo(current - 1));
-  document.getElementById('carouselNext').addEventListener('click', () => goTo(current + 1));
-  setInterval(() => goTo(current + 1), 4000);
+  // ===== FORMULARIO → WHATSAPP =====
+  const form = document.getElementById('contactForm');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const data = new FormData(form);
+    const get = (key) => (data.get(key) || '').toString().trim();
 
-  let startX = 0;
-  track.addEventListener('touchstart', e => { startX = e.touches[0].clientX; }, { passive: true });
-  track.addEventListener('touchend', e => {
-    const diff = startX - e.changedTouches[0].clientX;
-    if (Math.abs(diff) > 40) goTo(diff > 0 ? current + 1 : current - 1);
+    const fecha = get('fecha')
+      ? new Date(get('fecha') + 'T12:00:00').toLocaleDateString('es-AR')
+      : '';
+
+    const lineas = [
+      `¡Hola! ${get('nombre') ? `Soy ${get('nombre')} y q` : 'Q'}uiero consultar por un presupuesto.`,
+      `• Evento: ${get('evento')}`,
+      fecha && `• Fecha: ${fecha}`,
+      get('invitados') && `• Invitados: ${get('invitados')}`,
+      get('lugar') && `• Lugar: ${get('lugar')}`,
+    ].filter(Boolean);
+
+    const url = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(lineas.join('\n'))}`;
+    window.open(url, '_blank', 'noopener');
   });
+
+  // ===== AÑO DEL FOOTER =====
+  document.getElementById('year').textContent = new Date().getFullYear();
 });
